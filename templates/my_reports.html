@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Reportes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 2rem;
+            max-width: 800px;
+            margin: auto;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+        .report {
+            background-color: #fff;
+            border: 1px solid #ccc;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        img {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 0.5rem;
+            border-radius: 6px;
+        }
+        audio {
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .button {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background-color: #007BFF;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>📋 REPORTES ENVIADOS</h1>
+
+    {% for report in reports %}
+        <div class="report">
+            <strong>Categoría:</strong> {{ report.category }}<br>
+            <strong>Descripción:</strong> {{ report.description }}<br>
+            <strong>Fecha:</strong> {{ report.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}<br>
+            <strong>Ubicación:</strong> Lat {{ report.latitude }}, Lon {{ report.longitude }}
+
+            {% if report.image_filename %}
+                <div>
+                    <strong>Imagen:</strong><br>
+                    <img src="/static/uploads/{{ report.image_filename }}" alt="Imagen del reporte">
+                </div>
+            {% endif %}
+
+            {% if report.audio_filename %}
+                <div>
+                    <strong>Audio:</strong><br>
+                    <audio controls>
+                        <source src="/static/uploads/{{ report.audio_filename }}" type="audio/mpeg">
+                        Tu navegador no soporta audio.
+                    </audio>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div class="button-container">
+        <a class="button" href="/report">📨 Ir al Formulario de Reporte</a>
+        <a class="button" href="/map">🗺️ Ver Mapa de Incidencias</a>
+    </div>
+</body>
+</html>
