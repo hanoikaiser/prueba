@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Enviar Reporte Ciudadano</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    form {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #003366;
+      margin-bottom: 25px;
+    }
+
+    label {
+      font-weight: bold;
+      color: #003366;
+    }
+
+    select, textarea, input[type="file"], button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: #cc0000;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #990000;
+    }
+
+    #startRecord, #stopRecord {
+      width: auto;
+      background-color: #0055cc;
+      margin-right: 10px;
+    }
+
+    #startRecord:hover, #stopRecord:hover {
+      background-color: #003d99;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      form {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <form method="post" action="/report" enctype="multipart/form-data">
+    <h1>Reporte Ciudadano</h1>
+
+    <!-- Categoría -->
+    <label for="category">Categoría:</label>
+    <select name="category" id="category" required>
+      <option value="Alumbrado público">Alumbrado público</option>
+      <option value="Baches">Baches</option>
+      <option value="Basura">Basura</option>
+      <option value="Ruido">Ruido</option>
+      <option value="Vandalismo">Vandalismo</option>
+    </select>
+
+    <!-- Descripción -->
+    <label for="description">Descripción:</label>
+    <textarea name="description" id="description" rows="4" required></textarea>
+
+    <!-- Imagen -->
+    <label>Imagen (opcional):</label>
+    <input type="file" name="image" accept="image/*" />
+
+    <!-- Audio -->
+    <label>Audio (grabado):</label>
+    <div style="margin-bottom: 10px;">
+      <button type="button" id="startRecord">🎙️ Iniciar grabación</button>
+      <button type="button" id="stopRecord" disabled>⏹️ Detener</button>
+    </div>
+    <audio id="audioPreview" controls></audio>
+    <input type="file" id="audioFile" name="audio" accept="audio/webm" hidden>
+
+    <!-- Coordenadas ocultas -->
+    <input type="hidden" id="latitude" name="latitude" required>
+    <input type="hidden" id="longitude" name="longitude" required>
+
+    <button type="submit">Enviar Reporte</button>
+  </form>
+
+  <!-- Script de geolocalización -->
+  <script>
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          document.getElementById("latitude").value = position.coords.latitude;
+          document.getElementById("longitude").value = position.coords.longitude;
+        },
+        function(error) {
+          alert("No se pudo obtener la ubicación.");
+        }
+      );
+    } else {
+      alert("La geolocalización no está disponible.");
+    }
+  </script>
+
+  <!-- Script de grabación de audio -->
+  <script>
+    let mediaRecorder;
+    let audioChunks = [];
+
+    const startBtn = document.getElementById("startRecord");
+    const stopBtn = document.getElementById("stopRecord");
+    const audioPreview = document.getElementById("audioPreview");
+    const audioFileInput = document.getElementById("audioFile");
+
+    startBtn.addEventListener("click", async () => {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunks, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        audioPreview.src = url;
+        audioPreview.load();
+
+        const file = new File([blob], "grabacion.webm", { type: "audio/webm" });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        audioFileInput.files = dataTransfer.files;
+      };
+
+      mediaRecorder.start();
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+    });
+
+    stopBtn.addEventListener("click", () => {
+      mediaRecorder.stop();
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>

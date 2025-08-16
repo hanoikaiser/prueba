@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mapa de Reportes</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        #map {
+            height: 600px;
+            width: 100%;
+        }
+        .popup-content img {
+            max-width: 200px;
+            display: block;
+            margin-top: 5px;
+        }
+        .popup-content audio {
+            width: 100%;
+            margin-top: 5px;
+        }
+        .button {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 10px 16px;
+        background-color: #2d89ef;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: bold;
+        transition: background-color 0.3s ease;
+        }
+
+        .button:hover {
+            background-color: #1b5fbd;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mapa de Incidencias</h1>
+    <div id="map"></div>
+
+    <a href="/my_reports" class="button">⬅️ Volver a Mis Reportes</a>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map').setView([-16.3989, -71.5350], 13); // Centro de Arequipa
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        const reports = {{ reports | tojson }};
+
+        reports.forEach(report => {
+            if (report.latitude && report.longitude) {
+                let popupContent = `
+                    <div class="popup-content">
+                        <strong>${report.category}</strong><br>
+                        <p>${report.description}</p>
+                `;
+
+                if (report.image_url) {
+                    popupContent += `<img src="${report.image_url}" alt="Imagen del reporte">`;
+                }
+
+                if (report.audio_url) {
+                    popupContent += `
+                        <audio controls>
+                            <source src="${report.audio_url}" type="audio/mpeg">
+                            Tu navegador no soporta audio.
+                        </audio>`;
+                }
+
+                popupContent += `</div>`;
+
+                L.marker([report.latitude, report.longitude])
+                    .addTo(map)
+                    .bindPopup(popupContent);
+            }
+        });
+    </script>
+</body>
+</html>
