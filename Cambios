@@ -1,0 +1,2 @@
+pip install pyinstaller
+pyinstaller --onefile --noconsole -n feedback_ciudadano app/main.py
